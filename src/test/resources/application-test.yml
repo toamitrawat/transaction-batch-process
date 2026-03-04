@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: transaction-batch-process-test
+  
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: 
+  
+  h2:
+    console:
+      enabled: true
+  
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: true
+  
+  batch:
+    jdbc:
+      initialize-schema: always
+    job:
+      enabled: false
+
+# AWS Configuration (mock values for testing)
+aws:
+  region: us-east-1
+  s3:
+    bucket-name: test-bucket
+  sqs:
+    queue-url: https://sqs.us-east-1.amazonaws.com/test/test-queue
+  credentials:
+    access-key: test-key
+    secret-key: test-secret
+
+batch:
+  chunk-size: 10
+  skip-limit: 5
+  thread-pool-size: 2
+
+logging:
+  level:
+    root: INFO
+    com.transaction: DEBUG

@@ -1,0 +1,68 @@
+spring:
+  application:
+    name: transaction-batch-process
+  
+  # Enable Virtual Threads (Java 21)
+  threads:
+    virtual:
+      enabled: true
+  
+  # Keep application running (non-web application)
+  main:
+    web-application-type: none
+    keep-alive: true
+  
+  datasource:
+    url: jdbc:oracle:thin:@localhost:1521/XEPDB1
+    username: amit
+    password: Welcome123
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      connection-timeout: 30000
+  
+  # JDBC Configuration for batch operations
+  jdbc:
+    template:
+      fetch-size: 100
+  
+  batch:
+    jdbc:
+      initialize-schema: never
+    job:
+      enabled: false  # Disable auto-run, jobs triggered by SQS
+  
+  # Spring Cloud AWS SQS Configuration
+  cloud:
+    aws:
+      sqs:
+        listener:
+          max-concurrent-messages: 1
+          max-messages-per-poll: 1
+
+# AWS Configuration
+aws:
+  region: ap-south-1
+  s3:
+    bucket-name: amit-transaction-process
+    connection-timeout-seconds: 10       # TCP connect timeout for S3
+    socket-timeout-seconds: 60           # Per-read idle timeout; guards mid-stream stalls
+    api-call-attempt-timeout-seconds: 30 # Time until first response byte; guards hung requests
+  sqs:
+    queue-url: https://sqs.ap-south-1.amazonaws.com/538143631035/transaction-process-queue
+    visibility-timeout-seconds: 600        # each extension grants 10 minutes
+    visibility-heartbeat-interval-seconds: 300   # extend every 5 minutes
+
+# Batch Configuration
+batch:
+  chunk-size: 1000
+  skip-limit: 2147483647 # Integer.MAX_VALUE
+  thread-pool-size: 5
+  file-delimiter: "#"
+  enable-dml-error-logging: true
+  fallback-initial-delay-ms: 500       # ms to wait before writeIndividually() after batch failure
+  lock-retry-max-attempts: 3           # max retries per record for transient lock errors
+  lock-retry-base-delay-ms: 200        # exponential backoff base (ms)
+  lock-retry-max-delay-ms: 2000        # exponential backoff ceiling (ms)
+
